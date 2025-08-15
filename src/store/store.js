@@ -1,8 +1,8 @@
 import { configureStore } from '@reduxjs/toolkit'
-import todoReducer from './todoSlice'
+import { dataReducer } from './dataSlice'
 
 export const store = configureStore({
   reducer: {
-    todos: todoReducer,
+    data: dataReducer,
   },
 })
