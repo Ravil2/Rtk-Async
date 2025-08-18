@@ -24,15 +24,31 @@ const dataSlice = createSlice({
       })
       .addCase(fetchData.rejected, (state, action) => {
         state.isLoading = false
-        state.error = action.error.message
+        state.error = action.payload
       })
   },
 })
 
-export const fetchData = createAsyncThunk('allData/fetchData', async () => {
-  const response = await fetch('https://dummyjson.com/posts')
-  const data = await response.json()
-  return data.posts
-})
+export const fetchData = createAsyncThunk(
+  'allData/fetchData',
+  async (url, { signal, rejectWithValue }) => {
+    try {
+      const response = await fetch(url, { signal })
+      if (!response.ok) {
+        return rejectWithValue({
+          message: `Ошибка ${response.status}`,
+          status: response.status,
+        })
+      }
+      return await response.json()
+    } catch (error) {
+      return rejectWithValue({
+        message:
+          error.name === 'AbortError' ? 'Запрос отменен' : 'Ошибка подключения',
+        status: error.name === 'AbortError' ? 0 : 'NETWORK_ERROR',
+      })
+    }
+  },
+)
 
 export const dataReducer = dataSlice.reducer
